@@ -83,11 +83,35 @@ Measured rev2 hardware facts and design issues: `hardware/rev2/KNOWN_ISSUES.md`.
   under MIDI stress: 0 dropped/NaN/late, 12 voices 70 % (peak 80).
   #1405 review addressed in 2ef2ee9e6 (arena counts live zones, no reset();
   failures(); zone table grows; checked on rev2 with a scratch sketch).
-  Waiting for sletz (2026-11-22). Later, when the user asks: shared
-  note-convention header with poly-dsp.h as its own PR after #1404 merges;
-  #1406 after #1403/#1405 merge (rebase to 89b2f290b, classDestroy() in
-  ~AudioFaust(), MidiUI back in the constructor via first-use statics,
-  teensy.cpp -mem sentence in the README).
+  sletz (2026-11-28): #1403 approved, #1404/#1405 look right (not merged
+  yet; GRAME merges, we rebase). #1406 review addressed in 5609df298
+  (classDestroy() in ~AudioFaust(), failures() checked against the count
+  before the object: silent object + Serial message, no instanceInit());
+  branch force-pushed as the current #1403-#1405 heads + 5cbac7d13 (was
+  89b2f290b) + 5609df298 (local branch teensy-1406-stack). rev2 test:
+  -nvoices 2 x 4 MB delay plays, 8 prints the message and stays silent
+  (a constant de.delay sizes its buffer to the constant: use a slider).
+  When #1403-#1405 are merged: rebase #1406 to its own two commits.
+  Daisy, prepared for PRs (2026-11-28, local, not pushed, no attribution,
+  tested on the Daisy Seed with ~/GitHub/daisy-dev): daisy-no-rtti-midi
+  87e31ca5e (getMidiInterface() fix, on master-dev; juno UPSTREAM_POLY
+  plays; the attributed original is daisy-no-rtti-midi-attr, origin still
+  has it), daisy-tiered-memory 1880593d8 (daisy-memory.h on #1405's API: no
+  reset(), failures() vs the count before, classDestroy(); on #1405;
+  mooSpace2 77-81 %, CYCLE 20 leaves the arenas at 0, HOG 64500 = the
+  failure path, UNHOG starts again), daisy-mcu-poly-midi a8c251d7e
+  (mcu-poly-dsp.h finds the MidiUI via getMidiInterface() with
+  DAISY_NO_RTTI; on #1404 + the MIDI fix; juno silent without it, plays
+  with it; host tests 0 failures, 6 without). daisy-dev's Makefiles miss
+  header changes in the FAUST tree: make clean after switching branches.
+  Order: MIDI fix PR any time; daisy-memory.h after #1405 merges; mcu-poly
+  follow-up after #1404 and the MIDI fix. faust2daisy doesn't use
+  daisy-memory.h yet (-mem not
+  wired). The older origin branches (teensy-poly-memory,
+  daisy-no-rtti-midi) still carry Claude attribution: never PR them as is.
+  Later, when the user asks: shared note-convention header with
+  poly-dsp.h as its own PR after #1404 merges; MidiUI back in the
+  constructor via first-use statics.
   Hardware test of faust2teensy on rev2: scratchpad-style project with a
   stock Audio library sketch needs pin 9 HIGH (codec reset) and codec 03h =
   0xF5 (the library's 0xF4 left the outputs silent).
